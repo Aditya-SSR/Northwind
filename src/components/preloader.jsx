@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -11,12 +11,17 @@ export default function Preloader({ onComplete }) {
   const containerRef = useRef(null);
   const percentRef = useRef(null);
 
-  useGSAP(() => {
+  useEffect(() => {
 
+    if (window.innerWidth < 768) {
+      alert("This experience is optimized for desktop. Mobile performance may be limited.");
+    }
+    
     window.history.scrollRestoration = "manual";
     window.scrollTo(0, 0);
+  }, []);
 
- 
+  useGSAP(() => {
     document.documentElement.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
 
@@ -26,17 +31,11 @@ export default function Preloader({ onComplete }) {
       defaults: {
         ease: "power3.inOut",
       },
-
       onComplete: () => {
-   
         document.documentElement.style.overflow = "";
         document.body.style.overflow = "";
-
         window.scrollTo(0, 0);
-
-
         ScrollTrigger.refresh();
-
         onComplete?.();
       },
     });
@@ -59,7 +58,6 @@ export default function Preloader({ onComplete }) {
 
     return () => {
       tl.kill();
-
       document.documentElement.style.overflow = "";
       document.body.style.overflow = "";
     };

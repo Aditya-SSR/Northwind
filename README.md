@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Northwind Aerospace
 
-## Getting Started
+A cinematic, premium landing page for **Northwind Aerospace**, a fictional aerospace engineering company specializing in next-generation propulsion systems. Designed to showcase modern web animation, smooth interactions, and high-end visual storytelling.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Live Demo
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+**Website:** https://northwind-zeta.vercel.app/
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Repository
 
-## Learn More
+**GitHub:** https://github.com/Aditya-SSR/Northwind
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## About
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Northwind Aerospace is a fictional company created as a portfolio project. The website combines cinematic motion design with modern frontend technologies to deliver an immersive browsing experience inspired by premium aerospace brands.
 
-## Deploy on Vercel
+The project emphasizes smooth scrolling, scroll-driven storytelling, refined typography, and polished UI interactions while maintaining performance and responsiveness.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Tech Stack
+
+- Next.js
+- JavaScript
+- Tailwind CSS
+- GSAP
+- Lenis
+- Vanta.js
+- Three.js
+- Lucide React
