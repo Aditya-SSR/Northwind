@@ -10,11 +10,6 @@ A cinematic, premium landing page for **Northwind Aerospace**, a fictional aeros
 
 ---
 
-## Repository
-
-**GitHub:** https://github.com/Aditya-SSR/Northwind
-
----
 
 ## About
 
