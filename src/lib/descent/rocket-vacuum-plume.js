@@ -179,10 +179,10 @@ export function createVacuumPlume({ radius = 0.15, length = 7.5, seed = 0, glowT
     group.add(mesh);
     shells.push(mesh);
   };
-  // methalox: pale blue-white, faint warm fringe
+  // hot red-orange at the bell exit (the flame), cooling into a pale blue-white expanding halo
   make(0, radius, length, 22, 0.15, 0.5, 0.8, 0.24, [0.55, 0.7, 1.0], [0.22, 0.36, 0.95], [1.0, 0.5, 0.2], [3, 14]);
-  make(1, radius * 0.95, length * 0.9, 10, 0.3, 0.5, 1.2, 0.34, [0.7, 0.85, 1.2], [0.3, 0.55, 1.1], [1.0, 0.55, 0.25], [2, 8]);
-  make(2, radius * 0.5, length * 0.7, 1.2, 0.5, 0.7, 2.2, 0.9, [1.0, 1.0, 1.0], [0.55, 0.78, 1.25], [0.6, 0.8, 1.2], [0.8, 3]);
+  make(1, radius * 0.95, length * 0.9, 10, 0.3, 0.5, 1.2, 0.24, [1.0, 0.5, 0.26], [0.3, 0.55, 1.1], [1.0, 0.55, 0.25], [2, 8]);
+  make(2, radius * 0.5, length * 0.7, 1.2, 0.5, 0.7, 2.2, 0.55, [1.0, 0.58, 0.24], [0.55, 0.78, 1.25], [0.6, 0.8, 1.2], [0.8, 3]);
 
   // drifting ice / particulate glints
   const N = 180;
@@ -223,7 +223,7 @@ export function createVacuumPlume({ radius = 0.15, length = 7.5, seed = 0, glowT
     group.add(s);
     return s;
   };
-  const glowCore = mkGlow(new THREE.Color(0.85, 0.93, 1.0), radius * 5.5, -radius * 0.8);
+  const glowCore = mkGlow(new THREE.Color(1.0, 0.55, 0.26), radius * 5.5, -radius * 0.8);
   const glowHalo = mkGlow(new THREE.Color(0.35, 0.5, 1.0), radius * 14, -radius * 6);
 
   let thrust = 0;

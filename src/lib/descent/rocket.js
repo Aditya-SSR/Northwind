@@ -4,6 +4,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { applyReveal } from "./reveal";
 import { buildAurora } from "./rocket-engine";
 import { createVacuumPlume, createPlumeGlowTexture } from "./rocket-vacuum-plume";
+import { createPlume } from "./rocket-plume";
 
 const LENGTH = 10;
 // Source model (NASA Saturn V, Y-up). Axis of the stack is x=0, z=0.74.
@@ -87,6 +88,14 @@ export async function createRocket(opts = {}) {
     root.add(pl.group);
     return pl;
   });
+  // red-orange flame cores with shock-diamond beads (the original look) burn out of every bell; the
+  // wide blue-white vacuum halo above expands beyond them, so the flame reads as the hot heart of the plume
+  const flames = aurora.bellPositions.map((pos, i) => {
+    const fl = createPlume({ radius: aurora.bellExitRadius * 1.25, length: i === 0 ? 6.4 : 5.6, seed: i * 0.37 + 0.2 });
+    fl.group.position.copy(pos);
+    root.add(fl.group);
+    return fl;
+  });
   const burn = { k: 0, prev: 0, flare: 0 };
 
   // ---- reveal: dissolve the aft skin to expose the cluster -------------
@@ -121,16 +130,19 @@ export async function createRocket(opts = {}) {
       const k = THREE.MathUtils.clamp(p, 0, 1);
       aurora.setThrust(k);
       plumes.forEach((pl) => pl.setThrust(k));
+      flames.forEach((fl) => fl.setThrust(k));
     },
     update(dt, t) {
       reveal.update();
       aurora.update(dt, t);
       plumes.forEach((pl) => pl.update(t));
+      flames.forEach((fl) => fl.update(t));
     },
     dispose() {
       reveal.dispose();
       aurora.dispose();
       plumes.forEach((pl) => pl.dispose());
+      flames.forEach((fl) => fl.dispose());
       glowTex.dispose();
       hullMat.dispose();
       graphiteMat.dispose();

@@ -37,140 +37,94 @@ export default function FormFollows() {
     const followsAnim = followsAnimRef.current;
     const functionAnim = functionAnimRef.current;
 
-    const statics = [formStatic, followsStatic, functionStatic];
-    const anims = [formAnim, followsAnim, functionAnim];
+    gsap.set(
+      [formStatic, followsStatic, functionStatic],
+      { visibility: "hidden" }
+    );
 
-    gsap.set(statics, { visibility: "hidden" });
-    gsap.set(anims, { visibility: "visible" });
+    gsap.set(
+      [formAnim, followsAnim, functionAnim],
+      { visibility: "visible" }
+    );
 
-    let mm = null;
-    let rebuildTimer = null;
+    const matchLocation = (staticEl, animEl) => {
+      if (!staticEl || !animEl) return;
+      gsap.set(animEl, { x: 0, y: 0 });
 
-    /**
-     * The three animated words travel from their place inside the paragraph to a row in the middle
-     * while they grow. Their END state is a flex row, whose layout moves as the words grow, so the old
-     * "offset from the flex slot" maths let THE cross FUTURE mid-animation. Now we:
-     *   1. measure the true END layout (final font size, in the flex row),
-     *   2. take the words out of the flex flow, anchored at exactly those END positions,
-     *   3. animate x/y (from the paragraph position) and font-size together with ONE ease, so the
-     *      gap between neighbours stays >= the end gap the whole way (no overlap, any width).
-     * Everything is (re)measured on mount, after the fonts load, and on resize.
-     */
-    const build = () => {
-      mm = gsap.matchMedia();
-      mm.add(
-        {
-          isDesktop: "(min-width:768px)",
-          isMobile: "(max-width:767px)",
-        },
-        (context) => {
-          const { isDesktop } = context.conditions;
-          const endSize = isDesktop ? "clamp(2rem,4.5vw,8rem)" : "clamp(0.8rem,4.5vw,1.25rem)";
+      const sRect = staticEl.getBoundingClientRect();
+      const aRect = animEl.getBoundingClientRect();
 
-          // 1) measure the END layout
-          gsap.set(anims, { x: 0, y: 0, fontSize: endSize });
-          const container = anims[0].parentElement.getBoundingClientRect();
-          const end = anims.map((el) => el.getBoundingClientRect());
-
-          // 2) out of flow, anchored at the END positions, back at the START size
-          anims.forEach((el, i) => {
-            gsap.set(el, {
-              position: "absolute",
-              left: end[i].left - container.left,
-              top: end[i].top - container.top,
-            });
-          });
-          gsap.set(anims, { clearProps: "fontSize" });
-          const startSizes = anims.map((el) => getComputedStyle(el).fontSize);
-
-          // 3) START offsets: from where each word sits in the paragraph
-          const starts = anims.map((el, i) => {
-            const a = el.getBoundingClientRect();
-            const s = statics[i].getBoundingClientRect();
-            return { x: s.left - a.left, y: s.top - a.top };
-          });
-
-          const tl = gsap.timeline({
-            scrollTrigger: {
-              trigger: trackRef.current,
-              pin: true, // This locks the component in place
-              start: "top top",
-              end: "+=400%", // Replaces your old 500vh
-              scrub: 1,
-              invalidateOnRefresh: false,
-            },
-          });
-
-          tl.to(split.words, {
-            opacity: 0,
-            rotationZ: 30,
-            rotationX: 40,
-            yPercent: -300,
-            xPercent: 100,
-            stagger: 0.05,
-          });
-
-          // Phase A: every word travels sideways to its END column while still small and still on its own
-          //          paragraph line (the lines are far enough apart that the words can pass each other cleanly).
-          // Phase B: only then do they grow and close the vertical gap. Left edges are already anchored at the
-          //          END positions, so a growing word can never reach its right-hand neighbour (the end gap
-          //          is >= the layout gap) - no overlap at any width, font or viewport.
-          anims.forEach((el, i) => {
-            tl.fromTo(
-              el,
-              { x: starts[i].x },
-              { x: 0, duration: 1.2, ease: "power2.inOut", immediateRender: true },
-              i === 0 ? undefined : "<"
-            );
-          });
-          anims.forEach((el, i) => {
-            tl.fromTo(
-              el,
-              { y: starts[i].y, fontSize: startSizes[i] },
-              { y: 0, fontSize: endSize, duration: 1.0, ease: "power2.inOut", immediateRender: true },
-              i === 0 ? ">" : "<"
-            );
-          });
-        }
-      );
-    };
-
-    const rebuild = () => {
-      mm?.revert();
-      mm = null;
-      gsap.set(anims, { clearProps: "position,left,top,fontSize,x,y,transform" });
-      build();
-      ScrollTrigger.refresh();
-    };
-
-    build();
-
-    // fonts change the width of the words (Monument / Outfit): re-measure once they are really loaded
-    let cancelled = false;
-    if (document.fonts && document.fonts.status !== "loaded") {
-      document.fonts.ready.then(() => {
-        if (!cancelled) rebuild();
+      gsap.set(animEl, {
+        x: sRect.left - aRect.left,
+        y: sRect.top - aRect.top,
       });
-    }
+    };
 
-    let lastW = window.innerWidth;
+    const setLocations = () => {
+      matchLocation(formStatic, formAnim);
+      matchLocation(followsStatic, followsAnim);
+      matchLocation(functionStatic, functionAnim);
+    };
+
+    setLocations();
+
+    let tl;
+    const mm = gsap.matchMedia();
+
+    mm.add(
+      {
+        isDesktop: "(min-width:768px)",
+        isMobile: "(max-width:767px)",
+      },
+      (context) => {
+        const { isDesktop } = context.conditions;
+
+        tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: trackRef.current,
+            pin: true, // This locks the component in place
+            start: "top top",
+            end: "+=400%", // Replaces your old 500vh
+            scrub: 1,
+          },
+        });
+
+        tl.to(split.words, {
+          opacity: 0,
+          rotationZ: 30,
+          rotationX: 40,
+          yPercent: -300,
+          xPercent: 100,
+          stagger: 0.05,
+        }).to(
+          [formAnim, followsAnim, functionAnim],
+          {
+            x: 0,
+            y: 0,
+            fontSize: isDesktop
+              ? "clamp(2rem,4.5vw,8rem)"
+              : "clamp(0.8rem,4.5vw,1.25rem)",
+            duration: 2,
+            ease: "power2.inOut",
+          }
+        );
+      }
+    );
+
     const handleResize = () => {
-      if (window.innerWidth === lastW && window.innerHeight < 100) return;
-      lastW = window.innerWidth;
-      clearTimeout(rebuildTimer);
-      rebuildTimer = setTimeout(() => {
-        if (!cancelled) rebuild();
-      }, 200);
+      if (!tl) return;
+      const progress = tl.progress();
+      tl.progress(0);
+      setLocations();
+      tl.progress(progress);
     };
 
     window.addEventListener("resize", handleResize);
 
     return () => {
-      cancelled = true;
-      clearTimeout(rebuildTimer);
       window.removeEventListener("resize", handleResize);
       split.revert();
-      mm?.revert();
+      mm.revert();
     };
   }, { scope: containerRef });
 
