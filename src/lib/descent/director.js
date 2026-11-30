@@ -138,11 +138,11 @@ const SHOT = [
   [0.285, S("rocket", "c", 7.5, 0.5, 24), Lv("rocket", "c", 0, -0.4, 0), 33, 1],
   [0.315, S("rocket", "c", 6.8, -0.5, 21), Lv("rocket", "c", 0, -1.2, 0), 33, 1],
   [0.345, O("rocket", "e", 8.5, -22, 6), S("rocket", "e", 0, 0.6, 0), 34, -1],
-  [0.37, O("rocket", "e", 8, 18, 4), S("rocket", "e", 0, 0.2, 0), 34, 1],
-  [0.395, O("rocket", "e", 11, 42, 8), S("rocket", "e", 0, 1.5, 0), 35, 0],
+  [0.37, O("rocket", "e", 8.5, 20, 16), S("rocket", "e", 0, -0.2, 0), 34, 1],
+  [0.395, O("rocket", "e", 14, 55, 30), S("rocket", "e", 0, 2.5, 0), 35, 0], // above the exit plane, clear of the wide vacuum plume
 
   /* ATMO 0.40-0.50: leave the rocket above, plunge */
-  [0.435, S("rocket", "e", -10, -60, 22), S("rocket", "e", 0, -95, 0), 40, 6],
+  [0.435, S("rocket", "e", -38, -60, 36), S("rocket", "e", 0, -95, 0), 40, 6], // well off the exhaust axis: the vacuum plume is a wide cone
   [0.475, S("fighter", "c", 30, 70, -90), Lv("fighter", "c", 0, -4, 12), 40, 6],
 
   /* FIGHTER 0.50-0.66: close in, match speed, hold alongside, dissolve, title, afterburner */
@@ -508,11 +508,12 @@ export function createDirector(canvas, options = {}) {
   };
 
   function automate(p) {
-    // rocket: low climb glow -> hold -> dissolve -> title -> ignite -> hold on engines -> pull back, still burning
+    // rocket: burning all along -> hold -> dissolve + throttle-up -> title -> hold on engines -> pull back, still burning
     state.reveal.rocket = ss(0.295, 0.34, p);
-    // low-thrust climb glow that eases down in sync with the velocity, then ignition
-    const climbGlow = (0.05 + 0.3 * Math.pow(1 - rocketT(p), 2)) * ss(0.1, 0.13, p);
-    state.thrust.rocket = Math.max(climbGlow, ss(0.335, 0.358, p)) * (1 - 0.5 * ss(0.5, 0.52, p));
+    // The engine burns THROUGHOUT (the camera matches the rocket's velocity, so it seems to stop beside it; the
+    // engine never cuts off): high thrust through the climb, a throttle-up flare as the skin dissolves
+    // (rocket.js turns the rising thrust into a transient flare), steady full burn, fading only as it is left behind.
+    state.thrust.rocket = (0.82 + 0.18 * ss(0.3, 0.35, p)) * (1 - 0.5 * ss(0.5, 0.52, p));
     state.card.rocket = ss(0.305, 0.335, p) * (1 - ss(0.368, 0.388, p));
     // fighter: cruise burn, dissolve, afterburner, then streaks away
     const burner = ss(0.6, 0.618, p);
@@ -590,7 +591,7 @@ export function createDirector(canvas, options = {}) {
     // soft neutral "hero" light from the camera side so engines read clearly in their reveal moments
     const hero = Math.max(
       ss(0.27, 0.31, p) * (1 - ss(0.4, 0.43, p)) * 0.8,
-      ss(0.55, 0.58, p) * (1 - ss(0.65, 0.68, p)) * 1.0,
+      ss(0.55, 0.58, p) * (1 - ss(0.65, 0.68, p)) * 0.15,
       ss(0.735, 0.76, p) * (1 - ss(0.865, 0.89, p)) * 0.9
     );
     heroLight.intensity = hero * 2.6;
@@ -660,7 +661,7 @@ export function createDirector(canvas, options = {}) {
       v.engineAnchor.getWorldPosition(_lv);
       _lv2.set(0, 0, -1.4).transformDirection(v.root.matrixWorld);
       L.position.copy(_lv).addScaledVector(_lv2, 2.4);
-      L.intensity = state.thrust[name] * (name === "rocket" ? 9 : name === "fighter" ? 7 : 2) * (1 + state.flare * 0.5);
+      L.intensity = state.thrust[name] * (name === "rocket" ? 9 : name === "fighter" ? 2.5 : 2) * (1 + state.flare * 0.5);
       L.distance = name === "rocket" ? 40 : 28;
     }
     // contrail follows the fighter
@@ -777,19 +778,42 @@ export function createDirector(canvas, options = {}) {
   }
 
   /* ---- frame-time governor: lower the render scale in small steps when frames stay slow, restore slowly ---- */
-  const GOV = { frames: 0, sum: 0, cool: 3, lastDown: -1e9, lastUp: -1e9, ceil: 1, calm: 0 };
+  const GOV = { time: 0, frames: 0, cool: 10, lastDown: -1e9, lastUp: -1e9, ceil: 1, calm: 0, trial: false, preAvg: 0, prevScale: 1, noDownUntil: 0, slow: 0, dpr: window.devicePixelRatio || 1 };
   function governor(dt) {
+    // the window moved to a display with another pixel ratio (or the browser zoom changed)
+    const dprNow = window.devicePixelRatio || 1;
+    if (dprNow !== GOV.dpr) {
+      GOV.dpr = dprNow;
+      resize();
+    }
     if (dt <= 0 || dt > 0.25) return; // ignore hitches (tab switches, shader compiles)
+    GOV.time += dt;
     GOV.frames++;
-    GOV.sum += dt;
-    if (GOV.frames < 90) return;
-    const avg = GOV.sum / GOV.frames;
+    if (GOV.time < 1.5) return; // evaluate over ~1.5 s windows
+    const avg = GOV.time / GOV.frames;
+    GOV.time = 0;
     GOV.frames = 0;
-    GOV.sum = 0;
     if (elapsed < GOV.cool) return;
-    if (avg > 0.024 && renderScale > 0.76) {
+    if (GOV.trial) {
+      // we stepped down last time: keep it only if it actually made frames faster. If the frame time did not
+      // improve we are CPU-bound (or paced by the browser), so lower resolution just costs quality: undo it.
+      GOV.trial = false;
+      if (avg > GOV.preAvg * 0.93) {
+        renderScale = GOV.prevScale;
+        GOV.noDownUntil = elapsed + 120;
+        GOV.cool = elapsed + 4;
+        resize();
+        return;
+      }
+    }
+    GOV.slow = avg > 0.027 ? GOV.slow + 1 : 0; // slow for two windows in a row (~3 s) before acting
+    if (GOV.slow >= 2 && renderScale > 0.76 && elapsed > GOV.noDownUntil) {
+      GOV.slow = 0;
       // slow for ~1.5 s: step down; if we had just stepped up, remember that level is too much and never go back above it
       if (elapsed - GOV.lastUp < 25) GOV.ceil = Math.min(GOV.ceil, renderScale - 0.001);
+      GOV.prevScale = renderScale;
+      GOV.preAvg = avg;
+      GOV.trial = true;
       renderScale = Math.max(0.75, renderScale - 0.08);
       GOV.lastDown = elapsed;
       GOV.cool = elapsed + 4;
@@ -866,7 +890,7 @@ export function createDirector(canvas, options = {}) {
         flare: state.flare,
         fade: 1 - ss(0.93, 0.985, p),
         whiteout: s.white,
-        damp: ss(0.49, 0.53, p) * (1 - ss(0.655, 0.675, p)),
+        damp: Math.max(ss(0.49, 0.53, p) * (1 - ss(0.655, 0.675, p)), 0.8 * ss(0.33, 0.345, p) * (1 - ss(0.39, 0.41, p))), // fighter act, and the close rocket-engine frames (keep the five bells readable)
       });
       post.render(dt);
 

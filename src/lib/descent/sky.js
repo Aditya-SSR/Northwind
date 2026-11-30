@@ -185,12 +185,12 @@ const DEEP = {
 };
 const DEEP2 = { ...DEEP, zen: 0x061e55, hor: 0x3f7bbd, bel: 0x2e5f99 };
 const GOLD1 = {
-  zen: 0x1f67ad, hor: 0xf2c88a, bel: 0xc9a574, sunCol: 0xffd9a0, fillSky: 0x6f93c4, fillGround: 0xc79a66, rimCol: 0xffb36a,
-  whiteHi: 0xdfe8f2, whiteLo: 0xdfe8f2, cloudTop: 0xffe3bb, cloudBot: 0x9a8678,
+  zen: 0x1f67ad, hor: 0xf1c888, bel: 0xc9a574, sunCol: 0xffd9a0, fillSky: 0x6f93c4, fillGround: 0xc79a66, rimCol: 0xffb36a,
+  whiteHi: 0xdfe8f2, whiteLo: 0xdfe8f2, cloudTop: 0xffd98f, cloudBot: 0x6a759c,
 };
 const GOLD2 = {
-  zen: 0x2a7cc0, hor: 0xf4cf98, bel: 0xd2b184, sunCol: 0xffd09a, fillSky: 0x7ba5d6, fillGround: 0xd2ac80, rimCol: 0xffb070,
-  whiteHi: 0xdfe8f2, whiteLo: 0xdfe8f2, cloudTop: 0xffe6c2, cloudBot: 0x9a8a80,
+  zen: 0x2a7cc0, hor: 0xf4cc90, bel: 0xd2b184, sunCol: 0xffd09a, fillSky: 0x7ba5d6, fillGround: 0xd2ac80, rimCol: 0xffb070,
+  whiteHi: 0xdfe8f2, whiteLo: 0xdfe8f2, cloudTop: 0xffdc98, cloudBot: 0x6c779d,
 };
 
 // Each key = full description at progress p. Fields interpolate with smoothstep.
@@ -205,13 +205,13 @@ const RAW_KEYS = [
   // reentry: warm plasma glow, sky still near-black, the planet swells around the camera
   {
     p: 0.44, ...REENTRY, sunEl: 0.45, sunDisc: 6, glare: 1.0, scatter: 0.3, sunI: 4.2, rimI: 1.5, env: 0.22, stars: 0.5, atmo: 0.9,
-    hazeK: 0.0008, glow: 1, horBand: 0.6, alt: 100, scale: 2.5, tilt: 10, air: 1.5, veil: 1, cloud: 0.35, cover: 0.55, shell: 0.9,
+    hazeK: 0.0008, glow: 0.22, horBand: 0.6, alt: 100, scale: 2.5, tilt: 10, air: 1.5, veil: 1, cloud: 0.35, cover: 0.55, shell: 0.9,
   },
   // mauve transition: the warm plasma cools towards deep blue
   {
     p: 0.47, ...REENTRY, zen: 0x050d2a, hor: 0x5a4670, bel: 0x2a1c34, sunCol: 0xfff4ea, fillSky: 0x8a93a3, fillGround: 0x4e5663,
     cloudTop: 0xf0e2da, cloudBot: 0x6c6488, sunEl: 0.45, sunDisc: 8, glare: 1.0, scatter: 0.4, sunI: 3.6, rimI: 1.6, env: 0.3, envSet: 0,
-    stars: 0.2, atmo: 0.7, hazeK: 0.0022, glow: 0.55, horBand: 0.8, alt: 70, scale: 4.5, tilt: 7, air: 0.7, veil: 0.55, cloud: 0.7, cover: 0.55, shell: 0.8, lock: 0.15,
+    stars: 0.2, atmo: 0.7, hazeK: 0.0022, glow: 0.16, horBand: 0.8, alt: 70, scale: 4.5, tilt: 7, air: 0.7, veil: 0.55, cloud: 0.7, cover: 0.55, shell: 0.8, lock: 0.15,
   },
   // deep blue stratosphere arrives; first cloud deck far below
   {
@@ -224,24 +224,24 @@ const RAW_KEYS = [
   },
   // descent: shifting to warm gold
   {
-    p: 0.66, ...DEEP2, hor: 0x8ea6cc, sunCol: 0xffe4bc, cloudTop: 0xffe9c4, cloudBot: 0xa8917f, sunEl: 0.24, sunDisc: 10, glare: 1.1, scatter: 0.9, sunI: 3.8, fillI: 0.5, rimI: 1.55, env: 0.7, envSet: 1,
-    stars: 0, atmo: 0, hazeK: 0.009, cloud: 1, cover: 0.68, shell: 0, horBand: 1.2, alt: 10, scale: 8, tilt: 0, lock: 1,
+    p: 0.66, ...DEEP2, hor: 0x8ea6cc, sunCol: 0xffe4bc, cloudTop: 0xffe9c4, cloudBot: 0xa8917f, sunEl: 0.24, sunDisc: 10, glare: 1.0, scatter: 0.6, sunI: 3.2, fillI: 0.5, rimI: 1.55, env: 0.7, envSet: 1,
+    stars: 0, atmo: 0, hazeK: 0.007, cloud: 1, cover: 0.68, shell: 0, horBand: 0.8, alt: 10, scale: 8, tilt: 0, lock: 1,
   },
   {
-    p: 0.72, ...GOLD1, sunEl: 0.2, sunDisc: 8, glare: 1.4, scatter: 1.2, sunI: 4.8, fillI: 0.55, rimI: 1.5, env: 0.95, envSet: 2,
-    stars: 0, earth: 0.85, atmo: 0, hazeK: 0.011, cloud: 1, cover: 0.78, shell: 0, horBand: 1.4, alt: 10, scale: 8, lock: 1,
+    p: 0.72, ...GOLD1, sunEl: 0.2, sunDisc: 8, glare: 0.9, scatter: 0.7, sunI: 3.1, fillI: 0.55, rimI: 1.5, env: 0.95, envSet: 2,
+    stars: 0, earth: 0.85, atmo: 0, hazeK: 0.007, cloud: 1, cover: 0.78, shell: 0, horBand: 0.8, alt: 10, scale: 8, lock: 1,
   },
   // airliner: golden light above a cloud sea
   {
-    p: 0.8, ...GOLD2, sunEl: 0.16, sunDisc: 8, glare: 1.5, scatter: 1.4, sunI: 4.6, fillI: 0.6, rimI: 1.4, env: 1.0, envSet: 2,
-    stars: 0, earth: 0, atmo: 0, hazeK: 0.011, fog: 0.001, cloud: 1, cover: 0.85, shell: 0, horBand: 1.4, alt: 10, scale: 8, lock: 1,
+    p: 0.8, ...GOLD2, sunEl: 0.16, sunDisc: 8, glare: 1.2, scatter: 0.9, sunI: 3.6, fillI: 0.6, rimI: 1.4, env: 1.0, envSet: 2,
+    stars: 0, earth: 0, atmo: 0, hazeK: 0.007, fog: 0.001, cloud: 1, cover: 0.85, shell: 0, horBand: 1.1, alt: 10, scale: 8, lock: 1,
   },
   // finale: the cloud tops rise, we drop in, whiteout, Vanta
   {
-    p: 0.87, zen: 0x4d9fd0, hor: 0xe8d6b8, bel: 0xc3c6d0, sunCol: 0xffbe86, fillSky: 0x9fbfe2, fillGround: 0xc9cfdc, rimCol: 0xffb070,
-    whiteHi: 0xc5d6ea, whiteLo: 0xc7cfdd, cloudTop: 0xf2e2cc, cloudBot: 0x8498b8,
+    p: 0.87, zen: 0x4d9fd0, hor: 0xf0c888, bel: 0xc3c6d0, sunCol: 0xffbe86, fillSky: 0x9fbfe2, fillGround: 0xc9cfdc, rimCol: 0xffb070,
+    whiteHi: 0xc5d6ea, whiteLo: 0xc7cfdd, cloudTop: 0xffd896, cloudBot: 0x6f7fa6,
     sunEl: 0.14, sunDisc: 6, glare: 1.4, scatter: 1.0, sunI: 3.8, fillI: 0.8, rimI: 1.0, env: 1.0, envSet: 2, stars: 0, earth: 0, atmo: 0,
-    hazeK: 0.011, white: 0.05, fog: 0.002, cloud: 1, cover: 0.9, shell: 0, horBand: 1.0, alt: 10, scale: 8, lock: 1,
+    hazeK: 0.007, white: 0.05, fog: 0.002, cloud: 1, cover: 0.9, shell: 0, horBand: 1.0, alt: 10, scale: 8, lock: 1,
   },
   {
     p: 0.915, zen: 0x68b8d7, hor: 0xadc1de, bel: 0xadc1de, sunCol: 0xffb98a, fillSky: 0xb8c9e3, fillGround: 0xadc1de, rimCol: 0xffc9a0,
@@ -539,18 +539,19 @@ export function createSky({ renderer, scene }) {
         cu.uCamUp.value.setFromMatrixColumn(camera.matrixWorld, 1);
         // golden-hour grade: keeps the bright warm clouds gold instead of tone-mapping to pink
         const gold = smooth01(0.6, 0.68, p) * (1 - smooth01(0.84, 0.9, p));
-        cu.uTint.value.setRGB(1 - 0.02 * gold, 1 - 0.08 * gold, 1 - 0.42 * gold).multiplyScalar(1 - 0.12 * gold);
+        cu.uTint.value.setRGB(1 - 0.01 * gold, 1 - 0.05 * gold, 1 - 0.14 * gold).multiplyScalar(1 - 0.06 * gold);
       }
 
       // re-entry plasma veil
-      veil.mesh.visible = s.veil > 0.004;
+      const veilK = smooth01(0.425, 0.445, p); // never before the entry itself (keeps the rocket and the departure clean blue-white / black)
+      veil.mesh.visible = s.veil * veilK > 0.004;
       if (veil.mesh.visible) {
         veil.mesh.position.copy(cam);
         camera.getWorldDirection(veil.mat.uniforms.uFwd.value);
         veil.mat.uniforms.uRight.value.setFromMatrixColumn(camera.matrixWorld, 0);
         veil.mat.uniforms.uUp.value.setFromMatrixColumn(camera.matrixWorld, 1);
         veil.mat.uniforms.uTime.value = t;
-        veil.mat.uniforms.uStr.value = s.veil * 1.5;
+        veil.mat.uniforms.uStr.value = s.veil * 1.5 * veilK;
         veil.mat.uniforms.uBlue.value = smooth01(0.455, 0.5, p);
       }
 

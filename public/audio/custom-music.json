@@ -1,0 +1,12 @@
+{
+  "file": "custom-music.mp3",
+  "duration": 142.5,
+  "fadeIn": 4,
+  "fadeOut": 4,
+  "loopStart": 38,
+  "loopEnd": 88,
+  "crossfade": 5,
+  "climaxFrom": 113,
+  "climaxTriggerProgress": 0.85,
+  "notes": "Clip time in seconds. 0-38 quiet build, 38-88 steady sustain (safe loop region), 113-142.5 final surge, peak at ~128-138 s, natural decay tail to the end."
+}

@@ -10,23 +10,28 @@ export default function VantaClouds() {
 
   useEffect(() => {
     if (!effect.current) {
-      effect.current = CLOUDS({
-        el: vantaRef.current,
-        THREE,
+      try {
+        effect.current = CLOUDS({
+          el: vantaRef.current,
+          THREE,
 
-        mouseControls: true,
-        touchControls: true,
-        gyroControls: false,
+          mouseControls: true,
+          touchControls: true,
+          gyroControls: false,
 
-        backgroundColor: 0xffffff,
-        skyColor: 0x68b8d7,
-        cloudColor: 0xadc1de,
-        cloudShadowColor: 0x183550,
-        sunColor: 0xff9919,
-        sunGlareColor: 0xff6633,
-        sunlightColor: 0xff9933,
-        speed: 1,
-      });
+          backgroundColor: 0xffffff,
+          skyColor: 0x68b8d7,
+          cloudColor: 0xadc1de,
+          cloudShadowColor: 0x183550,
+          sunColor: 0xff9919,
+          sunGlareColor: 0xff6633,
+          sunlightColor: 0xff9933,
+          speed: 1,
+        });
+      } catch {
+        // No WebGL: Vanta cannot start. Never let that take the page down; the CSS sky gradient behind it stays.
+        effect.current = null;
+      }
     }
 
     return () => {

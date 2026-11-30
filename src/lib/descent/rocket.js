@@ -3,7 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { applyReveal } from "./reveal";
 import { buildAurora } from "./rocket-engine";
-import { createPlume } from "./rocket-plume";
+import { createVacuumPlume, createPlumeGlowTexture } from "./rocket-vacuum-plume";
 
 const LENGTH = 10;
 // Source model (NASA Saturn V, Y-up). Axis of the stack is x=0, z=0.74.
@@ -79,13 +79,15 @@ export async function createRocket(opts = {}) {
   root.add(engine);
   const engineAnchor = aurora.anchor;
 
-  // ---- plumes ---------------------------------------------------------
+  // ---- plumes (vacuum: no smoke, no shock diamonds; see rocket-vacuum-plume.js) --
+  const glowTex = createPlumeGlowTexture();
   const plumes = aurora.bellPositions.map((pos, i) => {
-    const pl = createPlume({ radius: aurora.bellExitRadius, length: i === 0 ? 5.2 : 4.6, seed: i * 0.37 });
+    const pl = createVacuumPlume({ radius: aurora.bellExitRadius, length: i === 0 ? 8.5 : 7.5, seed: i * 0.37, glowTex });
     pl.group.position.copy(pos);
     root.add(pl.group);
     return pl;
   });
+  const burn = { k: 0, prev: 0, flare: 0 };
 
   // ---- reveal: dissolve the aft skin to expose the cluster -------------
   const reveal = applyReveal(shell, {
@@ -129,6 +131,7 @@ export async function createRocket(opts = {}) {
       reveal.dispose();
       aurora.dispose();
       plumes.forEach((pl) => pl.dispose());
+      glowTex.dispose();
       hullMat.dispose();
       graphiteMat.dispose();
       gltf.scene.traverse((o) => o.geometry && o.geometry.dispose());

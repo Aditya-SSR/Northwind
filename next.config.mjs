@@ -9,6 +9,7 @@ const nextConfig = {
   compress: true,
   images: {
     formats: ["image/avif", "image/webp"],
+    qualities: [75, 80],
   },
   async headers() {
     // In dev keep Next's default (no-cache) so edited assets are always re-fetched.

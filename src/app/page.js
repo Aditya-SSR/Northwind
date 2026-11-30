@@ -13,6 +13,7 @@ import LuxuryFooter from "@/components/footer";
 import DesktopGate from "@/components/descent/DesktopGate";
 import DescentExperience from "@/components/descent/DescentExperience";
 import DescentHUD from "@/components/descent/DescentHUD";
+import SoundToggle from "@/components/descent/SoundToggle";
 import { descentStore } from "@/lib/descent/store";
 
 // Vanta (a second WebGL scene) is only mounted for the last stretch of the descent and everything after it.
@@ -79,6 +80,9 @@ export default function Home() {
   return (
     <DesktopGate>
       <Preloader />
+
+      {/* fixed sound control; the soundtrack itself is generated in the browser (lib/descent/audio*.js) */}
+      <SoundToggle />
 
       {/* sky layer behind everything: a flat gradient in the Vanta palette that is there immediately,
           with the Vanta clouds fading in on top once they are built (so the hand-off never shows a void) */}

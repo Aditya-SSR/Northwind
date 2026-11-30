@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { descentStore } from "@/lib/descent/store";
-import { ALTITUDE_KEYS, altitudeAt, clamp01 } from "@/lib/descent/acts";
+import { clamp01 } from "@/lib/descent/acts";
 
 const smooth = (a, b, x) => {
   const t = clamp01((x - a) / (b - a));
@@ -11,14 +11,12 @@ const smooth = (a, b, x) => {
 };
 
 const BAR_H = "5.5vh"; // cinematic letterbox height
-const fmt = (km) => (km >= 100 ? Math.round(km).toString() : km.toFixed(1));
 
 /**
  * Overlay for the pinned descent section (everything is driven by the
  * smoothed descentStore.progress through refs, no React renders per frame):
  *  - (the intro header is real 3D text inside the scene, see lib/descent/intro3d.js; a flat DOM header in
  *    Monument Extended is rendered only as a fallback when descentStore.intro3dFailed is set)
- *  - left-side altitude bar with a marker + live readout that travels down it
  *  - cinematic letterbox bars (they lift at the end of the finale)
  *  - the final NORTHWIND / AEROSPACE reveal
  */
@@ -30,9 +28,6 @@ export default function DescentHUD() {
   const line1 = useRef(null);
   const line2 = useRef(null);
   const eyebrow = useRef(null);
-  const markerRef = useRef(null);
-  const readoutRef = useRef(null);
-  const fillRef = useRef(null);
   const hintRef = useRef(null);
   const titleRef = useRef(null);
   const subtitleRef = useRef(null);
@@ -185,11 +180,6 @@ export default function DescentHUD() {
         }
       }
 
-      // ---- altitude bar: the marker + readout travel down as we descend ----
-      if (markerRef.current) markerRef.current.style.top = `${p * 100}%`;
-      if (fillRef.current) fillRef.current.style.transform = `scaleY(${p})`;
-      if (readoutRef.current) readoutRef.current.textContent = fmt(altitudeAt(p));
-
       // ---- scroll hint ----
       // (on short viewports the hint would collide with the start prompt, so it waits for the prompt to go away)
       const hintHidden = state.current.promptOn && window.innerHeight < 820;
@@ -268,44 +258,6 @@ export default function DescentHUD() {
       </div>
 
       <div ref={hudRef} className="absolute inset-0">
-        {/* altitude bar (left): marker + readout descend along it */}
-        <div className="absolute left-0 top-1/2 h-[58vh] -translate-y-1/2">
-          <div className="font-space absolute -top-9 left-12 whitespace-nowrap text-[10px] uppercase tracking-[0.45em] text-white/55">
-            Altitude · km
-          </div>
-
-          <div className="absolute left-16 top-0 h-full w-px bg-white/20">
-            <div ref={fillRef} className="absolute inset-0 origin-top bg-[#FF5A00]" />
-
-            {ALTITUDE_KEYS.map(([kp, km]) => (
-              <div key={kp} className="absolute right-0 -translate-y-1/2" style={{ top: `${kp * 100}%` }}>
-                <span className="font-space absolute right-3 top-1/2 -translate-y-1/2 text-[9px] tracking-[0.2em] text-white/45">
-                  {fmt(km)}
-                </span>
-                <span className="absolute right-0 top-0 h-px w-2 bg-white/50" />
-              </div>
-            ))}
-
-            {/* travelling marker */}
-            <div
-              ref={markerRef}
-              className="absolute left-0 top-0 flex -translate-y-1/2 items-center"
-              style={{ willChange: "top" }}
-            >
-              <span className="-ml-[5px] h-[11px] w-[11px] rotate-45 bg-[#FF5A00] shadow-[0_0_18px_rgba(255,90,0,0.9)]" />
-              <span className="ml-4 flex items-baseline gap-2 whitespace-nowrap">
-                <span
-                  ref={readoutRef}
-                  className="font-monument text-2xl leading-none tracking-[0.04em] text-white [text-shadow:0_0_24px_rgba(0,0,0,0.55)]"
-                >
-                  420
-                </span>
-                <span className="font-monument text-[10px] tracking-[0.2em] text-white/60">KM</span>
-              </span>
-            </div>
-          </div>
-        </div>
-
         {/* scroll hint */}
         <div
           ref={hintRef}
