@@ -1,6 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Preloader from "@/components/preloader";
 import VantaClouds from "@/components/VantaClouds";
 import FormFollows from "@/components/FormFollows";
@@ -8,96 +10,97 @@ import StackScroll from "@/components/cardscroll";
 import FAQSection from "@/components/faq";
 import PartnerMarquee from "@/components/partners";
 import LuxuryFooter from "@/components/footer";
+import DesktopGate from "@/components/descent/DesktopGate";
+import DescentExperience from "@/components/descent/DescentExperience";
+import DescentHUD from "@/components/descent/DescentHUD";
+import { descentStore } from "@/lib/descent/store";
 
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
+// Vanta (a second WebGL scene) is only mounted for the last stretch of the descent and everything after it.
+// It needs a moment to build, so it starts well before the finale.
+const VANTA_AT = 0.6;
 
-gsap.registerPlugin(useGSAP);
+/** Static hero shown instead of the pinned descent when WebGL is unavailable or the user prefers reduced motion. */
+function StaticHero() {
+  const title = useRef(null);
+  const sub = useRef(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.fromTo(title.current, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 1.8, ease: "power3.out", delay: 0.3 });
+      gsap.fromTo(sub.current, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 1.6, ease: "power3.out", delay: 0.9 });
+    });
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section className="relative flex h-screen w-full flex-col items-center justify-center px-6 text-center text-white">
+      <h1
+        ref={title}
+        className="font-monument text-[10vw] uppercase leading-none tracking-[0.18em] [text-shadow:0_4px_40px_rgba(24,53,80,0.35)] xl:text-9xl"
+        style={{ visibility: "hidden" }}
+      >
+        NORTHWIND
+      </h1>
+      <p
+        ref={sub}
+        className="font-outfit mt-6 text-base uppercase tracking-[0.45em] text-white/90 [text-shadow:0_2px_24px_rgba(24,53,80,0.4)] lg:text-lg"
+        style={{ visibility: "hidden" }}
+      >
+        Aerospace
+      </p>
+    </section>
+  );
+}
 
 export default function Home() {
-  const hero = useRef(null);
-  const subtitle = useRef(null);
-  const planesGroup = useRef(null);
-  
+  const [showClouds, setShowClouds] = useState(false);
+  const [failed, setFailed] = useState(() => descentStore.get().failed);
 
-  const [isLoaded, setIsLoaded] = useState(false);
+  useEffect(() => {
+    // reduced motion: no pinned cinematic, show the static hero (the preloader must still finish)
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      descentStore.set({ failed: true, ready: true });
+    }
+    const sync = (s) => {
+      setFailed((f) => (f === s.failed ? f : s.failed));
+      if (s.failed || s.progress > VANTA_AT) setShowClouds(true);
+    };
+    sync(descentStore.get());
+    return descentStore.subscribe(sync);
+  }, []);
 
-useGSAP(() => {
+  // the pinned descent was swapped for the static hero (or never mounted): re-measure every other trigger
+  useEffect(() => {
+    if (!failed) return undefined;
+    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => cancelAnimationFrame(id);
+  }, [failed]);
 
-    gsap.set([hero.current, subtitle.current], { opacity: 0 });
-    gsap.set(planesGroup.current, { x: "-80vw", y: "80vh", rotation: 45 });
+  return (
+    <DesktopGate>
+      <Preloader />
 
-    if (!isLoaded) return; 
-
-    const tl = gsap.timeline();
-
-
-    tl.to(
-      planesGroup.current,
-      { x: "80vw", y: "-80vh", duration: 3.5, ease: "power2.inOut" }
-    );
-
-    tl.fromTo(
-      hero.current,
-      { opacity: 0, scale: 0.9, y: 50 },
-      { opacity: 1, scale: 1, y: 0, duration: 2.5, ease: "power4.out" },
-      "<1.5"
-    );
-
-    tl.fromTo(
-      subtitle.current,
-      { opacity: 0, y: 20 },
-      { opacity: 1, y: 0, duration: 1.5, ease: "power2.out" },
-      "-=1.5"
-    );
-  }, { dependencies: [isLoaded] });
-
- return (
-    <>
-
-      <Preloader onComplete={() => setIsLoaded(true)} />
-
-      <div className="fixed inset-0 z-0">
-        <VantaClouds />
+      {/* sky layer behind everything: a flat gradient in the Vanta palette that is there immediately,
+          with the Vanta clouds fading in on top once they are built (so the hand-off never shows a void) */}
+      <div
+        className="fixed inset-0 z-0"
+        style={{ background: "linear-gradient(180deg, #68b8d7 0%, #8fbfdc 45%, #adc1de 100%)" }}
+      >
+        {showClouds && (
+          <div className="vanta-fade absolute inset-0">
+            <VantaClouds />
+          </div>
+        )}
       </div>
 
       <div className="relative z-10 w-full overflow-hidden">
-        <section className="relative flex min-h-screen items-center justify-center px-6">
-          <div 
-            ref={planesGroup} 
-            className="pointer-events-none absolute z-30 flex items-center justify-center"
-          >
-            <svg className="absolute -bottom-16 -left-16 opacity-80" width="48" height="48" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
-              <path d="M21 16V14L13 9V3.5C13 2.67 12.33 2 11.5 2C10.67 2 10 2.67 10 3.5V9L2 14V16L10 13.5V19L8 20.5V22L11.5 21L15 22V20.5L13 19V13.5L21 16Z"/>
-            </svg>
-
-            <svg className="relative z-10" width="96" height="96" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
-              <path d="M21 16V14L13 9V3.5C13 2.67 12.33 2 11.5 2C10.67 2 10 2.67 10 3.5V9L2 14V16L10 13.5V19L8 20.5V22L11.5 21L15 22V20.5L13 19V13.5L21 16Z"/>
-            </svg>
-
-            <svg className="absolute -bottom-16 -right-16 opacity-80" width="48" height="48" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
-              <path d="M21 16V14L13 9V3.5C13 2.67 12.33 2 11.5 2C10.67 2 10 2.67 10 3.5V9L2 14V16L10 13.5V19L8 20.5V22L11.5 21L15 22V20.5L13 19V13.5L21 16Z"/>
-            </svg>
-          </div>
-
-          <div className="relative z-20 text-center">
-            <div className="overflow-hidden pb-4">
-              <h1
-                ref={hero}
-                className="font-monument text-[10vw] sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl uppercase tracking-widest sm:tracking-[0.18em] text-white leading-none will-change-transform"
-              >
-                NORTHWIND
-              </h1>
-            </div>
-
-            <p
-              ref={subtitle}
-              className="font-outfit mt-5 text-sm sm:text-base md:text-lg uppercase tracking-[0.45em] text-white/80 will-change-transform"
-            >
-              Aerospace
-            </p>
-          </div>
-        </section>
+        {failed ? (
+          <StaticHero />
+        ) : (
+          <DescentExperience>
+            <DescentHUD />
+          </DescentExperience>
+        )}
 
         <FormFollows />
         <StackScroll />
@@ -105,6 +108,11 @@ useGSAP(() => {
         <PartnerMarquee />
         <LuxuryFooter />
       </div>
-    </>
+
+      <style>{`
+        .vanta-fade { animation: vantaFadeIn 1.4s ease-out both; }
+        @keyframes vantaFadeIn { from { opacity: 0; } to { opacity: 1; } }
+      `}</style>
+    </DesktopGate>
   );
 }

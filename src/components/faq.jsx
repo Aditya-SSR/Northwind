@@ -11,33 +11,33 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 const FAQS = [
   {
     id: "01",
-    question: "What industries does Northwind Aerospace serve?",
+    question: "What does Northwind build?",
     answer:
-      "Northwind develops propulsion systems for commercial aviation, military aircraft, government aerospace programs, and future sustainable flight initiatives across global markets.",
+      "Engines, for other manufacturers: the NX-X1 Aurora for launch vehicles, the NX-F120 Tempest for fighter aircraft and the NX-900 for airliners. We do not build airframes or fly our own aircraft.",
   },
   {
     id: "02",
-    question: "Are Northwind engines certified internationally?",
+    question: "Are Northwind engines certified?",
     answer:
-      "Every engine platform is engineered to meet rigorous international certification standards, ensuring safety, reliability, and operational excellence across worldwide fleets.",
+      "Each engine is certified or qualified against the rules of the program it flies in: civil airworthiness authorities for the NX-900, defense qualification for Tempest, and launch provider and range requirements for Aurora.",
   },
   {
     id: "03",
     question: "How does Northwind support operators after delivery?",
     answer:
-      "Our global support network provides maintenance, diagnostics, digital monitoring, spare parts, and engineering services to maximize fleet availability throughout each engine's lifecycle.",
+      "Our engineers monitor engine health in service, plan shop visits before they are due and repair on wing where they can. Spares ship from regional hubs, so aircraft spend less time on the ground.",
   },
   {
     id: "04",
-    question: "Is Northwind investing in sustainable propulsion?",
+    question: "Is Northwind working on cleaner propulsion?",
     answer:
-      "Yes. Our research programs focus on hydrogen combustion, hybrid-electric architectures, advanced materials, and sustainable aviation fuels to reduce environmental impact without compromising performance.",
+      "Yes. Our test rigs run hydrogen combustors and variable-cycle cores today, and the NX-900 is cleared for sustainable aviation fuel blends. Hybrid-electric drives are at an earlier, study stage.",
   },
   {
     id: "05",
-    question: "Does Northwind collaborate with governments?",
+    question: "Does Northwind work with governments?",
     answer:
-      "Northwind partners with government agencies, defense organizations, and aerospace research institutions to develop next-generation propulsion technologies for strategic national programs.",
+      "Yes, mostly as a supplier to defense and space programs that have their own prime contractor. Export-controlled work goes through licensed channels in each country.",
   },
 ];
 
@@ -92,7 +92,7 @@ export default function FAQSection() {
           </Line>
           <Line>
             <p className="font-outfit mt-4 max-w-60 text-sm text-white/60 md:mt-0 md:text-right">
-              Everything you need to know about Northwind Aerospace.
+              Questions we hear most from airframe partners and operators.
             </p>
           </Line>
         </div>

@@ -71,7 +71,7 @@ export default function PartnerMarquee() {
       className="relative z-10 flex w-full flex-col items-center justify-center overflow-hidden bg-transparent py-32 text-white"
     >
       <p className="mb-10 font-outfit text-sm uppercase tracking-[0.4em] text-white/50">
-        Trusted by global authorities
+        Engines in service with
       </p>
 
       <div className="relative flex w-full max-w-full overflow-hidden border-y border-white/10 bg-white/5 py-10 backdrop-blur-md">

@@ -31,6 +31,7 @@ export default function VantaClouds() {
 
     return () => {
       effect.current?.destroy();
+      effect.current = null; // allow re-creation (React strict mode double-mounts)
     };
   }, []);
 

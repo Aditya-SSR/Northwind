@@ -21,9 +21,36 @@ const monument = localFont({
   display: 'swap',
 });
 
+const SITE_NAME = "Northwind Aerospace";
+const TITLE = "Northwind Aerospace | Engineering the Heart of Flight";
+const DESCRIPTION =
+  "A scroll-driven descent from orbit through the engines of a rocket, a fighter jet and an airliner. Northwind Aerospace builds the propulsion behind every flight.";
+
 export const metadata = {
-  title: "Northwind Aerospace",
-  description: "Engineering the Heart of Flight",
+  ...(process.env.NEXT_PUBLIC_SITE_URL ? { metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL) } : {}),
+  title: { default: TITLE, template: "%s | Northwind Aerospace" },
+  description: DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: ["aerospace", "propulsion", "turbofan", "rocket engine", "aviation", "Northwind"],
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    title: TITLE,
+    description: DESCRIPTION,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
+};
+
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#07090c",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }) {

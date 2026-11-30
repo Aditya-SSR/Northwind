@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { lenisRef } from "@/lib/descent/lenisRef";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -18,6 +19,7 @@ export default function SmoothScroll({ children }) {
       infinite: false,
     });
 
+    lenisRef.current = lenis;
     lenis.on("scroll", ScrollTrigger.update);
 
     const lenisRaf = (time) => {
@@ -31,6 +33,7 @@ export default function SmoothScroll({ children }) {
 
     return () => {
       gsap.ticker.remove(lenisRaf);
+      lenisRef.current = null;
       lenis.destroy();
     };
   }, []);
