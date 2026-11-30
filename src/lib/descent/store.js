@@ -19,6 +19,8 @@ const state = {
   failed: false,
   // the 3D intro header (real extruded letters) could not be built: the HUD shows the flat DOM header instead
   intro3dFailed: false,
+  // the opening UI (scroll-lock sentence + sound button) is on screen; the HUD raises it so both fade in together
+  introUi: false,
 };
 
 const listeners = new Set();

@@ -120,6 +120,51 @@ export default function DescentExperience({ onProgress, children, manual = false
       else if (near < lo - 0.5) lenis.scrollTo(lo, { immediate: true, force: true });
     };
 
+    /**
+     * GUIDED mode input control. Instead of letting Lenis move the page and yanking it back afterwards (which made the
+     * scrollbar thumb bounce and could overshoot the end of the pin for a frame, flashing the next section in), the
+     * wheel/keys are consumed here and the scroll position is set straight to a position that is already inside
+     * [progress - LEASH, progress + LEASH], and never beyond the end of the pin until progress reaches 1.
+     * Outside the pin (or once released) the event is left alone for Lenis.
+     */
+    const applyGuidedDelta = (dy, e) => {
+      const store = descentStore.get();
+      const lenis = lenisRef.current;
+      if (!store.guided || manualRef.current || store.override != null || !lenis || !st) return false;
+      const len = st.end - st.start;
+      if (!(len > 50)) return false;
+      const y = window.scrollY;
+      const p = store.progress;
+      const released = p >= 0.9995;
+      if (y > st.end + 1) return false; // already on the website: normal scrolling
+      if (released && dy > 0 && y >= st.end - 1) return false; // the wall is open: let the page continue
+      const lo = st.start + Math.max(0, p - LEASH) * len;
+      const hi = released ? st.end : st.start + Math.min(1, p + LEASH) * len;
+      const target = Math.min(hi, Math.max(lo, y + dy));
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (Math.abs(target - y) > 0.25) lenis.scrollTo(target, { immediate: true, force: true });
+      return true;
+    };
+    const onWheel = (e) => {
+      if (e.ctrlKey) return; // pinch-zoom
+      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
+      applyGuidedDelta(dy, e);
+    };
+    const onKey = (e) => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      const a = document.activeElement;
+      if (a && a !== document.body && a !== document.documentElement) return; // never steal keys from controls
+      const vh = window.innerHeight;
+      const map = { ArrowDown: 90, ArrowUp: -90, PageDown: vh * 0.9, PageUp: -vh * 0.9 };
+      let dy = map[e.key];
+      if (e.key === " " || e.code === "Space") dy = e.shiftKey ? -vh * 0.9 : vh * 0.9;
+      if (dy === undefined) return;
+      applyGuidedDelta(dy, e);
+    };
+    window.addEventListener("wheel", onWheel, { passive: false, capture: true });
+    window.addEventListener("keydown", onKey, { capture: true });
+
     const fail = () => {
       // WebGL missing or the scene could not start: the page shows a static hero instead of the pinned descent,
       // and the preloader must not wait for a scene that will never exist.
@@ -203,6 +248,8 @@ export default function DescentExperience({ onProgress, children, manual = false
       cancelled = true;
       if (tick) gsap.ticker.remove(tick);
       document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("wheel", onWheel, { capture: true });
+      window.removeEventListener("keydown", onKey, { capture: true });
       ro?.disconnect();
       io?.disconnect();
       st?.kill();

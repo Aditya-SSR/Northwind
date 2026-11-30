@@ -111,18 +111,32 @@ export default function FormFollows() {
       }
     );
 
-    const handleResize = () => {
+    // The animated words begin exactly on top of the paragraph words. That needs their start offsets and font size
+    // to be measured for the CURRENT viewport, so after every ScrollTrigger refresh (window resize, display font
+    // loaded, layout change) we rewind, drop the stale inline size/offsets, measure again, make the tween forget its
+    // recorded start values (they are re-recorded from the fresh state) and put the progress back.
+    const rebuild = () => {
       if (!tl) return;
-      const progress = tl.progress();
-      tl.progress(0);
+      const prog = tl.progress();
+      tl.progress(0, true);
+      gsap.set([formAnim, followsAnim, functionAnim], { clearProps: "fontSize,x,y" });
       setLocations();
-      tl.progress(progress);
+      tl.invalidate();
+      tl.progress(prog, true);
     };
+    ScrollTrigger.addEventListener("refresh", rebuild);
 
-    window.addEventListener("resize", handleResize);
+    // the display font may not be loaded when we first measure: refresh (and so re-measure) once it is
+    let disposed = false;
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (!disposed) ScrollTrigger.refresh();
+      });
+    }
 
     return () => {
-      window.removeEventListener("resize", handleResize);
+      disposed = true;
+      ScrollTrigger.removeEventListener("refresh", rebuild);
       split.revert();
       mm.revert();
     };

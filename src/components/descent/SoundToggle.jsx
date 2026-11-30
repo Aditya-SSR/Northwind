@@ -18,7 +18,7 @@ export default function SoundToggle() {
   const [snap, setSnap] = useState(() => audio.getState());
   const [shown, setShown] = useState(() => {
     const s = descentStore.get();
-    return (s.ready || s.failed) && s.progress < SHOW_UNTIL;
+    return (s.ready || s.failed) && s.introUi && s.progress < SHOW_UNTIL;
   });
   const [failed, setFailed] = useState(() => descentStore.get().failed);
   const [everMuted, setEverMuted] = useState(() => audio.prefersMuted());
@@ -36,7 +36,7 @@ export default function SoundToggle() {
     let warmTimer = 0;
     let warmed = false;
     const offStore = descentStore.subscribe((s) => {
-      setShown((s.ready || s.failed) && s.progress < SHOW_UNTIL);
+      setShown((s.ready || s.failed) && s.introUi && s.progress < SHOW_UNTIL);
       setFailed(!!s.failed);
       if (s.ready && !warmed) {
         warmed = true;
@@ -90,7 +90,12 @@ export default function SoundToggle() {
         className={`font-space fixed z-50 flex cursor-pointer items-center gap-3 rounded-full border border-white/25 bg-black/35 px-4 py-2.5 text-[10px] uppercase leading-none tracking-[0.32em] text-white/85 backdrop-blur-md transition-[opacity,color,border-color,background-color] duration-700 hover:border-white/50 hover:bg-black/50 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF5A00] ${
           shown ? "opacity-100" : "pointer-events-none opacity-0"
         } ${idle ? "nw-sound-hint" : ""}`}
-        style={{ bottom: "calc(5.5vh + 1.5rem)", right: "2.5rem" }}
+        style={{
+          bottom: "calc(5.5vh + 1.5rem)",
+          right: "2.5rem",
+          // fades in with the scroll-lock sentence (0.3 s delay, 1.4 s ease-out); leaves quickly
+          transition: `opacity ${shown ? "1.4s" : "0.5s"} cubic-bezier(0.22, 1, 0.36, 1) ${shown ? "0.3s" : "0s"}, color 0.7s, border-color 0.7s, background-color 0.7s`,
+        }}
       >
         <span className="flex h-3.5 items-end gap-0.5" aria-hidden="true">
           {Array.from({ length: BARS }, (_, i) => (

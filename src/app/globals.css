@@ -64,3 +64,18 @@ html.nw-cursor-off * {
     cursor: auto;
   }
 }
+
+
+/* nw-scrollbar: the page is a scroll-driven film, a native scrollbar thumb only adds noise (and bounced
+   while the locked scroll was being paced). Hidden everywhere, with no layout shift. */
+html {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}

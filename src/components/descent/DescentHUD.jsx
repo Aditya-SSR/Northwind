@@ -128,6 +128,7 @@ export default function DescentHUD() {
         tl.add(() => {
           state.current.introIn = 1;
           showPrompt();
+          descentStore.set({ introUi: true }); // the sound button fades in together with the sentence
           const hintHidden = state.current.promptOn && window.innerHeight < 820;
           if (hintRef.current) hintRef.current.style.opacity = String(hintHidden ? 0 : 1 - smooth(0.0, 0.03, descentStore.get().progress));
         });
